@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f5">
+  <title>IPA Symbol Charts</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f5f5f5;
+      color: #151515;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    button { font: inherit; }
+
+    .page {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: clamp(24px, 4vw, 58px) clamp(16px, 3vw, 48px) 56px;
+    }
+
+    h1 {
+      margin: 0 0 30px;
+      font-size: clamp(34px, 5vw, 64px);
+      line-height: 1.05;
+      letter-spacing: -.055em;
+    }
+
+    .chart-card {
+      overflow: hidden;
+      border: 1px solid #171717;
+      border-radius: 11px;
+      background: #fff;
+      box-shadow: 7px 7px 0 #171717;
+    }
+
+    .table-scroll { overflow-x: auto; }
+
+    .table-scroll:focus-visible { outline: 3px solid #666; outline-offset: -3px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .consonant-table { min-width: 1120px; }
+
+    col.manner { width: 160px; }
+
+    th, td {
+      border-right: 1px solid #494949;
+      border-bottom: 1px solid #494949;
+      text-align: center;
+    }
+
+    tr > :last-child { border-right: 0; }
+    tbody tr:last-child > * { border-bottom: 0; }
+
+    thead th {
+      height: 56px;
+      padding: 7px 3px;
+      background: #171717;
+      color: #fff;
+      font-size: clamp(10px, .9vw, 12px);
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    thead th:first-child { text-align: left; padding-left: 18px; }
+
+    tbody th {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      height: 65px;
+      padding: 10px 12px 10px 18px;
+      background: #e7e7e7;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: left;
+    }
+
+    tbody td { height: 65px; padding: 3px; background: #fff; white-space: nowrap; }
+    tbody td[data-symbols] { padding: 0; }
+    tbody td.impossible { background: #d0d0d0; }
+    tbody td.half-impossible {
+      background: linear-gradient(to right, #fff 50%, #d0d0d0 50%);
+    }
+
+    .symbol-slots {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      width: 100%;
+      min-height: 64px;
+    }
+
+    .symbol-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .symbol {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-width: 0;
+      min-height: 43px;
+      margin: 0;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: transparent;
+      color: #171717;
+      font-family: "Arial Unicode MS", "Noto Sans", "DejaVu Sans", Arial, sans-serif;
+      font-size: 28px;
+      line-height: 1;
+      cursor: copy;
+    }
+
+    .symbol:hover { border-color: #888; background: #f2f2f2; }
+    .symbol:focus-visible { outline: 2px solid #171717; outline-offset: 1px; }
+
+    .chart-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 16px 18px;
+      border-top: 1px solid #171717;
+      background: #fff;
+      color: #515151;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .chart-footer p { margin: 0; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .feedback-popup {
+      position: fixed;
+      z-index: 10;
+      max-width: calc(100vw - 16px);
+      padding: 8px 11px;
+      border: 1px solid #171717;
+      border-radius: 6px;
+      background: #171717;
+      color: #fff;
+      box-shadow: 2px 2px 0 #b8b8b8;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .feedback-popup[hidden] { display: none; }
+
+    .reference-section { margin-top: 76px; }
+    .reference-section h2 { margin: 0 0 24px; font-size: clamp(29px, 4vw, 44px); letter-spacing: -.05em; }
+    .reference-card { max-width: 900px; }
+    .vowel-table thead th { height: 52px; font-size: 14px; }
+    .vowel-table thead th:first-child { padding-left: 3px; text-align: center; }
+    .vowel-table tbody td { height: 55px; padding: 0; }
+    .vowel-table .symbol { min-height: 54px; font-size: 26px; }
+    .extra-table col:first-child { width: 65%; }
+    .extra-table tbody th { position: static; height: 56px; padding: 8px 14px; font-size: 14px; }
+    .extra-table tbody td { height: 56px; padding: 0; }
+    .extra-table .symbol { min-height: 55px; font-size: 27px; }
+    @media (max-width: 650px) {
+      .chart-footer { align-items: flex-start; }
+      .reference-section { margin-top: 56px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1>Pulmonic consonants</h1>
+
+    <div class="chart-card">
+      <div class="table-scroll" tabindex="0" aria-label="Consonant chart. Scroll horizontally to see all places of articulation.">
+        <table class="consonant-table">
+          <colgroup><col class="manner"><col span="11"></colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Manner</th>
+              <th scope="col">Bilabial</th>
+              <th scope="col">Labiodental</th>
+              <th scope="col">Dental</th>
+              <th scope="col">Alveolar</th>
+              <th scope="col">Postalveolar</th>
+              <th scope="col">Retroflex</th>
+              <th scope="col">Palatal</th>
+              <th scope="col">Velar</th>
+              <th scope="col">Uvular</th>
+              <th scope="col">Pharyngeal</th>
+              <th scope="col">Glottal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Plosive</th>
+              <td data-symbols>p b</td><td></td><td></td><td data-symbols>t d</td><td></td><td data-symbols>ʈ ɖ</td><td data-symbols>c ɟ</td><td data-symbols>k ɡ</td><td data-symbols>q ɢ</td><td class="impossible"></td><td class="half-impossible" data-symbols data-voicing="voiceless">ʔ</td>
+            </tr>
+            <tr>
+              <th scope="row">Nasal</th>
+              <td data-symbols>m</td><td data-symbols>ɱ</td><td></td><td data-symbols>n</td><td></td><td data-symbols>ɳ</td><td data-symbols>ɲ</td><td data-symbols>ŋ</td><td data-symbols>ɴ</td><td class="impossible"></td><td class="impossible"></td>
+            </tr>
+            <tr>
+              <th scope="row">Trill</th>
+              <td data-symbols>ʙ</td><td></td><td></td><td data-symbols>r</td><td></td><td></td><td></td><td class="impossible"></td><td data-symbols>ʀ</td><td class="impossible"></td><td class="impossible"></td>
+            </tr>
+            <tr>
+              <th scope="row">Tap / Flap</th>
+              <td></td><td data-symbols>ⱱ</td><td></td><td data-symbols>ɾ</td><td></td><td data-symbols>ɽ</td><td></td><td class="impossible"></td><td></td><td class="impossible"></td><td class="impossible"></td>
+            </tr>
+            <tr>
+              <th scope="row">Fricative</th>
+              <td data-symbols>ɸ β</td><td data-symbols>f v</td><td data-symbols>θ ð</td><td data-symbols>s z</td><td data-symbols>ʃ ʒ</td><td data-symbols>ʂ ʐ</td><td data-symbols>ç ʝ</td><td data-symbols>x ɣ</td><td data-symbols>χ ʁ</td><td data-symbols>ħ ʕ</td><td data-symbols>h ɦ</td>
+            </tr>
+            <tr>
+              <th scope="row">Lateral fricative</th>
+              <td class="impossible"></td><td class="impossible"></td><td class="impossible"></td><td data-symbols>ɬ ɮ</td><td></td><td></td><td></td><td></td><td></td><td class="impossible"></td><td class="impossible"></td>
+            </tr>
+            <tr>
+              <th scope="row">Approximant</th>
+              <td></td><td data-symbols>ʋ</td><td></td><td data-symbols>ɹ</td><td></td><td data-symbols>ɻ</td><td data-symbols>j</td><td data-symbols>ɰ</td><td></td><td class="impossible"></td><td class="impossible"></td>
+            </tr>
+            <tr>
+              <th scope="row">Lateral approximant</th>
+              <td class="impossible"></td><td class="impossible"></td><td></td><td data-symbols>l</td><td></td><td data-symbols>ɭ</td><td data-symbols>ʎ</td><td data-symbols>ʟ</td><td></td><td class="impossible"></td><td class="impossible"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="chart-footer">
+        <p>Symbols on the left are voiceless; symbols on the right are voiced. Shaded cells denote impossible articulations.</p>
+        <p class="sr-only" id="copy-status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <section class="reference-section" aria-labelledby="vowel-heading">
+      <h2 id="vowel-heading">English vowels</h2>
+      <div class="chart-card reference-card">
+        <table class="vowel-table">
+          <thead><tr><th scope="col">Short vowels</th><th scope="col">Long vowels</th><th scope="col">Diphthongs</th></tr></thead>
+          <tbody>
+            <tr><td><button class="symbol" type="button">ɪ</button></td><td><button class="symbol" type="button">i</button></td><td><button class="symbol" type="button">aɪ</button></td></tr>
+            <tr><td><button class="symbol" type="button">ɛ</button></td><td><button class="symbol" type="button">ɑ</button></td><td><button class="symbol" type="button">eɪ</button></td></tr>
+            <tr><td><button class="symbol" type="button">a</button></td><td><button class="symbol" type="button">ɔ</button></td><td><button class="symbol" type="button">ɔɪ</button></td></tr>
+            <tr><td><button class="symbol" type="button">ɒ</button></td><td><button class="symbol" type="button">u</button></td><td><button class="symbol" type="button">aʊ</button></td></tr>
+            <tr><td><button class="symbol" type="button">ʌ</button></td><td><button class="symbol" type="button">ɜ</button></td><td><button class="symbol" type="button">əʊ</button></td></tr>
+            <tr><td><button class="symbol" type="button">ʊ</button></td><td></td><td><button class="symbol" type="button">ɪə</button></td></tr>
+            <tr><td><button class="symbol" type="button">ə</button></td><td></td><td><button class="symbol" type="button">ʊə</button></td></tr>
+            <tr><td></td><td></td><td><button class="symbol" type="button">eə</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="reference-section" aria-labelledby="extra-heading">
+      <h2 id="extra-heading">Additional symbols</h2>
+      <div class="chart-card reference-card">
+        <table class="extra-table">
+          <colgroup><col><col></colgroup>
+          <tbody>
+            <tr><th scope="row">Voiceless postalveolar affricate</th><td><button class="symbol" type="button">tʃ</button></td></tr>
+            <tr><th scope="row">Voiced postalveolar affricate</th><td><button class="symbol" type="button">dʒ</button></td></tr>
+            <tr><th scope="row">Voiced labio-velar approximant</th><td><button class="symbol" type="button" data-audio="audio/other/j-house/0077.mp3">w</button></td></tr>
+            <tr><th scope="row">Primary stress</th><td><button class="symbol" type="button" data-audio="audio/other/j-house/02C8.mp3" data-audio-label="Playing stress example">ˈ</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="feedback-popup" id="feedback-popup" aria-hidden="true" hidden></div>
+  </main>
+
+  <script>
+    const status = document.querySelector('#copy-status');
+    const feedbackPopup = document.querySelector('#feedback-popup');
+    const fallbackVoiceSymbols = new Set(['ʀ', 'ⱱ']);
+    const missingAudioPath = 'audio/effects/family-fortunes-wrong-buzzer.mp3';
+    let playingAudio = null;
+    let feedbackTimer = null;
+
+    function pointFor(event, button) {
+      if (event.type === 'keydown' || (event.clientX === 0 && event.clientY === 0)) {
+        const rect = button.getBoundingClientRect();
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      }
+      return { x: event.clientX, y: event.clientY };
+    }
+
+    function showFeedback(message, point) {
+      status.textContent = message;
+      feedbackPopup.textContent = message;
+      feedbackPopup.hidden = false;
+      const width = feedbackPopup.offsetWidth;
+      const height = feedbackPopup.offsetHeight;
+      const left = Math.max(8, Math.min(point.x + 12, window.innerWidth - width - 8));
+      const above = point.y - height - 12;
+      const top = above >= 8 ? above : Math.min(point.y + 18, window.innerHeight - height - 8);
+      feedbackPopup.style.left = `${left}px`;
+      feedbackPopup.style.top = `${Math.max(8, top)}px`;
+      clearTimeout(feedbackTimer);
+      feedbackTimer = setTimeout(() => { feedbackPopup.hidden = true; }, 1200);
+    }
+
+    document.querySelectorAll('td[data-symbols]').forEach(cell => {
+      const symbols = cell.textContent.trim().split(/\s+/);
+      const positioned = symbols.length === 2
+        ? symbols
+        : cell.dataset.voicing === 'voiceless' ? [symbols[0], null] : [null, symbols[0]];
+      const slots = document.createElement('div');
+      slots.className = 'symbol-slots';
+      positioned.forEach(symbol => {
+        const slot = document.createElement('span');
+        slot.className = 'symbol-slot';
+        if (symbol) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'symbol';
+          button.textContent = symbol;
+          button.setAttribute('aria-label', `Copy IPA symbol ${symbol}. Press Shift+Enter to hear it.`);
+          slot.append(button);
+        }
+        slots.append(slot);
+      });
+      cell.replaceChildren(slots);
+    });
+
+    document.querySelectorAll('.vowel-table .symbol, .extra-table .symbol').forEach(button => {
+      const hasRecording = button.closest('.extra-table') ? Boolean(button.dataset.audio) : [...button.textContent].length === 1;
+      button.setAttribute('aria-label', `Copy ${button.textContent}. ${hasRecording ? 'Press Shift+Enter to hear it.' : 'Audio unavailable.'}`);
+    });
+
+    async function copySymbol(symbol, point) {
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(symbol);
+        } else {
+          const temporary = document.createElement('textarea');
+          temporary.value = symbol;
+          temporary.style.position = 'fixed';
+          temporary.style.opacity = '0';
+          document.body.append(temporary);
+          temporary.select();
+          const copied = document.execCommand('copy');
+          temporary.remove();
+          if (!copied) throw new Error('Copy failed');
+        }
+        showFeedback(`Copied ${symbol}`, point);
+      } catch {
+        showFeedback(`Could not copy ${symbol}`, point);
+      }
+    }
+
+    function playMissingAudio(symbol, point) {
+      const audio = new Audio(missingAudioPath);
+      if (playingAudio) playingAudio.pause();
+      playingAudio = audio;
+      showFeedback(`No audio for ${symbol}`, point);
+      audio.play().catch(() => {
+        if (playingAudio === audio) showFeedback('Could not play audio', point);
+      });
+    }
+
+    function playSymbol(button, point) {
+      const symbol = button.textContent;
+      const vowel = button.closest('.vowel-table');
+      const extra = button.closest('.extra-table');
+      if ((vowel && [...symbol].length !== 1) || (extra && !button.dataset.audio)) {
+        playMissingAudio(symbol, point);
+        return;
+      }
+      const codepoint = symbol.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
+      const voiceFolder = fallbackVoiceSymbols.has(symbol) ? 'j-esling' : 'j-house';
+      const audioPath = extra ? button.dataset.audio : vowel ? `audio/vowels/j-house/${codepoint}.mp3` : `audio/${voiceFolder}/${codepoint}.mp3`;
+      const audio = new Audio(audioPath);
+      if (playingAudio) playingAudio.pause();
+      playingAudio = audio;
+      showFeedback(button.dataset.audioLabel || `Playing ${symbol}`, point);
+      audio.play().catch(() => {
+        if (playingAudio === audio) playMissingAudio(symbol, point);
+      });
+    }
+
+    const charts = document.querySelector('main');
+
+    charts.addEventListener('click', event => {
+      const button = event.target.closest('button.symbol');
+      if (button && event.button === 0) copySymbol(button.textContent, pointFor(event, button));
+    });
+
+    charts.addEventListener('contextmenu', event => {
+      const button = event.target.closest('button.symbol');
+      if (!button) return;
+      event.preventDefault();
+      playSymbol(button, pointFor(event, button));
+    });
+
+    charts.addEventListener('keydown', event => {
+      if (!event.shiftKey || (event.key !== 'Enter' && event.key !== ' ')) return;
+      const button = event.target.closest('button.symbol');
+      if (!button) return;
+      event.preventDefault();
+      playSymbol(button, pointFor(event, button));
+    });
+  </script>
+</body>
+</html>
