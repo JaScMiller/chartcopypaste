@@ -24,11 +24,16 @@
     }
 
     .page-heading {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 24px;
-      margin-bottom: 30px;
+      margin-bottom: 14px;
+      padding: 8px 0;
+      background: #f5f5f5;
     }
 
     h1 {
@@ -186,7 +191,7 @@
 
     .feedback-popup {
       position: fixed;
-      z-index: 10;
+      z-index: 30;
       max-width: calc(100vw - 16px);
       padding: 8px 11px;
       border: 1px solid #171717;
