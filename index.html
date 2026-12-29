@@ -23,12 +23,38 @@
       padding: clamp(24px, 4vw, 58px) clamp(16px, 3vw, 48px) 56px;
     }
 
+    .page-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 30px;
+    }
+
     h1 {
-      margin: 0 0 30px;
+      margin: 0;
       font-size: clamp(34px, 5vw, 64px);
       line-height: 1.05;
       letter-spacing: -.055em;
     }
+
+    .transcription-field {
+      flex: 1 1 340px;
+      width: 100%;
+      max-width: 500px;
+      min-width: 260px;
+      height: 56px;
+      padding: 0 15px;
+      border: 1px solid #171717;
+      border-radius: 8px;
+      background: #fff;
+      color: #171717;
+      font: 26px "Arial Unicode MS", "Noto Sans", "DejaVu Sans", Arial, sans-serif;
+      box-shadow: 3px 3px 0 #d0d0d0;
+    }
+
+    .transcription-field::placeholder { color: #888; }
+    .transcription-field:focus-visible { outline: 2px solid #171717; outline-offset: 2px; }
 
     .chart-card {
       overflow: hidden;
@@ -187,6 +213,10 @@
     .extra-table tbody th { position: static; height: 56px; padding: 8px 14px; font-size: 14px; }
     .extra-table tbody td { height: 56px; padding: 0; }
     .extra-table .symbol { min-height: 55px; font-size: 27px; }
+    @media (max-width: 900px) {
+      .page-heading { align-items: stretch; flex-direction: column; }
+      .transcription-field { flex: none; max-width: none; }
+    }
     @media (max-width: 650px) {
       .chart-footer { align-items: flex-start; }
       .reference-section { margin-top: 56px; }
@@ -195,7 +225,11 @@
 </head>
 <body>
   <main class="page">
-    <h1>Pulmonic consonants</h1>
+    <div class="page-heading">
+      <h1>Pulmonic consonants</h1>
+      <label class="sr-only" for="transcription">Transcription</label>
+      <input class="transcription-field" id="transcription" type="text" placeholder="Transcription" autocomplete="off" spellcheck="false">
+    </div>
 
     <div class="chart-card">
       <div class="table-scroll" tabindex="0" aria-label="Consonant chart. Scroll horizontally to see all places of articulation.">
@@ -299,6 +333,7 @@
   <script>
     const status = document.querySelector('#copy-status');
     const feedbackPopup = document.querySelector('#feedback-popup');
+    const transcriptionField = document.querySelector('#transcription');
     const fallbackVoiceSymbols = new Set(['ʀ', 'ⱱ']);
     const missingAudioPath = 'audio/effects/family-fortunes-wrong-buzzer.mp3';
     let playingAudio = null;
@@ -376,6 +411,13 @@
       }
     }
 
+    function insertSymbol(symbol) {
+      const start = transcriptionField.selectionStart ?? transcriptionField.value.length;
+      const end = transcriptionField.selectionEnd ?? start;
+      transcriptionField.setRangeText(symbol, start, end, 'end');
+      transcriptionField.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
     function playMissingAudio(symbol, point) {
       const audio = new Audio(missingAudioPath);
       if (playingAudio) playingAudio.pause();
@@ -410,7 +452,10 @@
 
     charts.addEventListener('click', event => {
       const button = event.target.closest('button.symbol');
-      if (button && event.button === 0) copySymbol(button.textContent, pointFor(event, button));
+      if (button && event.button === 0) {
+        insertSymbol(button.textContent);
+        copySymbol(button.textContent, pointFor(event, button));
+      }
     });
 
     charts.addEventListener('contextmenu', event => {
